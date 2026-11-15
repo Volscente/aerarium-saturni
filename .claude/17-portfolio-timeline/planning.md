@@ -136,7 +136,7 @@ The micro chart plots ETF position-value lines from an Owner > Broker > ETF tree
 ### Deliverables
 
 - Micro chart wired to the three-level tree, reusing the TASK-4 chart and selector components
-- Shared Absolute € / Normalized % toggle applying to both charts
+- Shared Absolute € / Normalized % toggle applying to both charts; TASK-4 ships a minimal toggle above the macro chart, and TASK-5 decides its final placement (for example one toggle above both charts or one per chart)
 - Point downsampling if interactivity degrades with many daily points and checked nodes
 - `frontend/README.md` — Timeline tab components and changelog
 - Lighthouse run on `/tabularium/portfolio`

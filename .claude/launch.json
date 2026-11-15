@@ -4,7 +4,19 @@
     {
       "name": "frontend-dev",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd frontend && npm run dev"],
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && npm run dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "frontend-mock",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd frontend && BACKEND_URL=http://127.0.0.1:8000 npm run dev"
+      ],
       "port": 3000
     }
   ]

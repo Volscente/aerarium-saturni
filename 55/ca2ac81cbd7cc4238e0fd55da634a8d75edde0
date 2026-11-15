@@ -1,0 +1,20 @@
+.claude/17-portfolio-timeline/4-tree-selectors-macro-chart.md
+  s_00f3c90f37e6ab::t_51836ded86c679 140
+  s_00f3c90f37e6ab::t_c3fdf222713436 1-139,141-286
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55ca2ac81cbd7cc4238e0fd55da634a8d75edde0",
+  "prompts": {},
+  "sessions": {
+    "s_00f3c90f37e6ab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "696247a6-8f57-42f4-ad58-533b6b24c983",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

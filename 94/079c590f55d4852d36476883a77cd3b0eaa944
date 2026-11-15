@@ -1,0 +1,50 @@
+frontend/README.md
+  s_00f3c90f37e6ab::t_2ec6af7863abd7 40-44,180-185
+  s_00f3c90f37e6ab::t_c1f9846786f742 186
+frontend/package.json
+  s_00f3c90f37e6ab::t_2387793f2f5fb6 3
+frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioPageClient.tsx
+  s_00f3c90f37e6ab::t_031353d76983cc 16-18,172-176,202-224,349-377
+frontend/app/(tabularium)/tabularium/components/TimelineChart.tsx
+  s_00f3c90f37e6ab::t_c1a674c12e588d 7-14,205
+pyproject.toml
+  h_68a16e6033d539 3
+frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx
+  s_00f3c90f37e6ab::t_0e7fbd5f872fb7 1-244
+frontend/app/(tabularium)/tabularium/portfolio/components/TimelineTreeSelector.tsx
+  s_00f3c90f37e6ab::t_76251790079bfd 1-113
+frontend/app/(tabularium)/tabularium/portfolio/components/MacroTimeline.tsx
+  s_00f3c90f37e6ab::t_58e7f34ab2d4dc 1-70
+CHANGELOG.md
+  s_00f3c90f37e6ab::t_2ec6af7863abd7 8-25
+frontend/app/(tabularium)/tabularium/portfolio/utils/timelineSeries.ts
+  s_00f3c90f37e6ab::t_22bee5d44a62ab 8-9,95,101,111,184
+  s_00f3c90f37e6ab::t_86039e3958e768 1-7,10-94,96-100,102-110,112-183,185-186
+frontend/app/(tabularium)/tabularium/components/chartGeometry.ts
+  s_00f3c90f37e6ab::t_f71871432c1380 1-148
+backend/pyproject.toml
+  s_00f3c90f37e6ab::t_2ec6af7863abd7 3
+.claude/launch.json
+  s_00f3c90f37e6ab::t_6ea94d73e0e96d 7-19,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94079c590f55d4852d36476883a77cd3b0eaa944",
+  "prompts": {},
+  "humans": {
+    "h_68a16e6033d539": {
+      "author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_00f3c90f37e6ab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "696247a6-8f57-42f4-ad58-533b6b24c983",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

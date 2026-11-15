@@ -1,0 +1,43 @@
+.claude/17-portfolio-timeline/4-tree-selectors-macro-chart.md
+  s_00f3c90f37e6ab::t_dd8d4312035a62 46-47
+  s_00f3c90f37e6ab::t_793aef725dae7e 320-321
+  s_00f3c90f37e6ab::t_056beb807cb3f2 14-18
+  s_00f3c90f37e6ab::t_816cd2e3fbb33b 182
+  s_00f3c90f37e6ab::t_40c865075acfea 20,25-27
+  s_00f3c90f37e6ab::t_d717c9a107efaf 67,69-73
+  s_00f3c90f37e6ab::t_68963c6054bac8 255
+  s_00f3c90f37e6ab::t_8cd42946ecc491 294-296
+  h_68a16e6033d539 322,324-325
+  s_00f3c90f37e6ab::t_df397c63224c4c 323
+  s_00f3c90f37e6ab::t_08e70bb5de48b3 234,237
+  s_00f3c90f37e6ab::t_e9c68dfa3f98e4 58
+  s_00f3c90f37e6ab::t_1cb118de60db46 98
+  s_00f3c90f37e6ab::t_3a237b3d3b72bd 92-93
+  s_00f3c90f37e6ab::t_677bcaa3717644 210-222
+  s_00f3c90f37e6ab::t_5b6b31d59253e2 276-284
+  s_00f3c90f37e6ab::t_c2d383f71d027f 194-195
+  s_00f3c90f37e6ab::t_733de907a0ec43 127,129-136,139,143,146
+.claude/17-portfolio-timeline/planning.md
+  s_00f3c90f37e6ab::t_6efba95490e460 139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53a388769f24c79d398cd6fef3284de054708a2b",
+  "prompts": {},
+  "humans": {
+    "h_68a16e6033d539": {
+      "author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_00f3c90f37e6ab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "696247a6-8f57-42f4-ad58-533b6b24c983",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

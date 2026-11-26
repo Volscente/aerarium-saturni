@@ -1,0 +1,58 @@
+frontend/app/(tabularium)/tabularium/portfolio/components/TimelineTreeSelector.tsx
+  s_f9b3f85e5abb49::t_e970f68a553f75 24-25
+  s_f9b3f85e5abb49::t_f95aa612628218 90-106
+frontend/README.md
+  s_f9b3f85e5abb49::t_b8cebf6095fcde 46
+  s_f9b3f85e5abb49::t_c8f5fdf69df844 41
+  s_f9b3f85e5abb49::t_94b8ff0bfac4a0 43-45
+  s_f9b3f85e5abb49::t_5c716906eb1be7 182-191
+  s_f9b3f85e5abb49::t_61db0d2c663341 42
+CHANGELOG.md
+  s_f9b3f85e5abb49::t_c5b8ec219790fc 8-25
+frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioPageClient.tsx
+  s_f9b3f85e5abb49::t_c526b20ee387e7 236,238,245
+  s_f9b3f85e5abb49::t_d8997bfa295f77 17-18,178-179,220-222,224,237,239-244,377,385-386,389,393,395,402
+  s_f9b3f85e5abb49::t_b48e8db419dd73 372-376,378-384,387-388,390-392
+  s_f9b3f85e5abb49::t_6953b65157dc39 403-406
+  s_f9b3f85e5abb49::t_4f3b345c5a8b63 371
+  s_f9b3f85e5abb49::t_fe156bede3d3d6 218-219,223,225
+  s_f9b3f85e5abb49::t_734787b0fee990 407-408
+frontend/app/(tabularium)/tabularium/portfolio/utils/timelineSeries.ts
+  s_f9b3f85e5abb49::t_58ea4471f3de47 237-240
+  s_f9b3f85e5abb49::t_1f74faba787b7e 250-252
+  s_f9b3f85e5abb49::t_3c2c335ec275be 13-14
+  s_f9b3f85e5abb49::t_6116595d37e518 121-188
+frontend/app/(tabularium)/tabularium/portfolio/components/MacroTimeline.tsx
+  s_f9b3f85e5abb49::t_92afd04853f78e 4,6,23-25,39-47
+frontend/app/(tabularium)/tabularium/portfolio/components/MicroTimeline.tsx
+  s_f9b3f85e5abb49::t_197975555c684a 1-50
+frontend/app/(tabularium)/tabularium/portfolio/components/TimelinePanel.tsx
+  s_f9b3f85e5abb49::t_a9309aece49eab 1-83
+frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx
+  s_f9b3f85e5abb49::t_ede17709d1bc49 42,47
+  s_f9b3f85e5abb49::t_bf119b2702a0ea 22-25
+  s_f9b3f85e5abb49::t_8e830ad9032ae8 66
+  s_f9b3f85e5abb49::t_9611287e8b2d98 111
+backend/pyproject.toml
+  s_f9b3f85e5abb49::t_fbc5f8643dcfd3 3
+frontend/package.json
+  s_f9b3f85e5abb49::t_95d63e06cf502f 3
+pyproject.toml
+  s_f9b3f85e5abb49::t_2d8f92ca15d83d 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c8fcbd54ab2566e6b768022b8fe0226cd08a4670",
+  "prompts": {},
+  "sessions": {
+    "s_f9b3f85e5abb49": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0decae79-1714-4f2b-9a18-f9dcac1f9f66",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

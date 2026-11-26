@@ -14,7 +14,8 @@
 - `frontend/app/(tabularium)/tabularium/portfolio/components/TimelinePanel.tsx` — new: the "tree selector + chart" body currently inlined in `MacroTimeline` (memoized lines, colour index map, responsive layout), extracted so both charts share it
 - `frontend/app/(tabularium)/tabularium/portfolio/components/MacroTimeline.tsx` — modified only to delegate its body to `TimelinePanel`; behaviour unchanged
 - `frontend/app/(tabularium)/tabularium/portfolio/components/MicroTimeline.tsx` — new: builds the Owner > Broker > ETF tree and renders `TimelinePanel`
-- `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx` — new optional `emptyMessage` prop (the hard-coded prompt mentions "owner or broker", wrong for ETFs)
+- `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx` — new optional `emptyMessage` prop (the hard-coded prompt mentions "owner or broker", wrong for ETFs); `LINE_COLORS` extended from 6 to 10 entries (the first 6 unchanged, so macro colours do not move)
+- `frontend/app/(tabularium)/tabularium/portfolio/components/TimelineTreeSelector.tsx` — render a node without a checkbox when `selectable === false` (used for the micro tree's owner and broker grouping rows)
 - `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioPageClient.tsx` — `microChecked` state + one-time default seeding, `toggleMicro`, mount `<MicroTimeline />` under the macro block, section headings, final placement of the shared Y-axis toggle
 - Performance verification on `/tabularium/portfolio` (bundle size, payload size, hover cost, Lighthouse) and, **only if the measurements require it**, the mitigations listed under "Performance gates"
 - `frontend/README.md` — Key components and Changelog; `CHANGELOG.md` and version bumps following the pattern of the TASK-4 commit (`94079c59`)
@@ -81,9 +82,9 @@ No new packages required. SVG stays hand-rolled; `lucide-react` is already used 
 | `frontend/app/(tabularium)/tabularium/portfolio/components/TimelinePanel.tsx` | Create | Shared selector + chart body |
 | `frontend/app/(tabularium)/tabularium/portfolio/components/MicroTimeline.tsx` | Create | Bottom chart wrapper |
 | `frontend/app/(tabularium)/tabularium/portfolio/components/MacroTimeline.tsx` | Modify | Delegate to `TimelinePanel` |
-| `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx` | Modify | Optional `emptyMessage` prop |
+| `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioTimelineChart.tsx` | Modify | Optional `emptyMessage` prop; 10-colour palette |
 | `frontend/app/(tabularium)/tabularium/portfolio/components/PortfolioPageClient.tsx` | Modify | Micro state, seeding, mount, headings, toggle label |
-| `frontend/app/(tabularium)/tabularium/portfolio/components/TimelineTreeSelector.tsx` | Reuse | Unchanged; already depth-agnostic |
+| `frontend/app/(tabularium)/tabularium/portfolio/components/TimelineTreeSelector.tsx` | Modify | Skip the checkbox (and swatch) for nodes with `selectable === false`; otherwise unchanged |
 | `frontend/README.md`, `CHANGELOG.md`, version files | Modify | Docs and release entry |
 
 ---
@@ -95,9 +96,15 @@ export function buildMicroTree(owners: TimelineOwnerSeries[]): TimelineTreeNode[
 // Owner (depth 0) > Broker (depth 1) > ETF (depth 2) nodes straight from the payload; no synthetic root.
 ```
 
+```ts
+// TimelineTreeNode gains one optional field:
+selectable?: boolean   // default true; false = grouping row with no checkbox
+```
+
 - Notes:
+  - Owner and broker nodes are built with `selectable: false`: they only group and expand, so the micro chart plots ETF positions only and does not duplicate the macro chart. `buildLines` also skips nodes with `selectable === false`, so a stale checked key can never plot a grouping row.
   - ETF key is `nodeKey('owner', o, 'broker', b, 'etf', isin)`: `isin` is the unique identity in the payload (tickers can repeat across listings); `label` is `etf_ticker`, `fullLabel` is `owner › broker › ticker`, so legend and tooltip rows stay unambiguous when the same ETF appears at two brokers.
-  - Owner and broker nodes are checkable and plot their own subtree value, as in the macro tree. Keys do not collide with the macro keys because each chart owns a separate `Set`.
+  - Keys do not collide with the macro keys because each chart owns a separate `Set`. Owner and broker nodes keep their `points` (unused for plotting) so the node shape stays uniform.
   - Depths start at 0 here (no "Portfolio total" root), so `TimelineTreeSelector`'s default expansion (`depth < 2`) opens owners and brokers and shows ETF leaves.
   - Owners with no ETF series are listed with no children; an ETF node with empty `points` is listed but plots nothing.
 
@@ -106,7 +113,7 @@ export function seedMicroSelection(owners: TimelineOwnerSeries[]): Set<string>
 // Keys of every ETF leaf in the payload; used once as the default micro selection.
 ```
 
-- Notes: Implements the TASK-4 hand-over ("All ETFs" default). Returns an empty set when no ETF series exist, in which case nothing is seeded and the empty prompt shows. See the open question on line colours.
+- Notes: Implements the TASK-4 hand-over ("All ETFs" default, confirmed). Returns an empty set when no ETF series exist, in which case nothing is seeded and the empty prompt shows. The palette is extended to 10 colours so a typical portfolio gets distinct colours; beyond 10 lines colours repeat and legend/tooltip labels disambiguate.
 
 ```tsx
 export function TimelinePanel(props: {
@@ -208,8 +215,8 @@ cd frontend && npm run dev
 Verify at `/tabularium/portfolio`, Timeline tab:
 
 - Two stacked blocks, each with its own selector; one toggle above both; the macro default (Portfolio total) is unchanged.
-- Micro tree lists Owner > Broker > ETF with ETF leaves visible; on first open every ETF leaf is checked and plotted.
-- Unchecking one ETF removes only its line; checking an owner or broker adds that subtree's value; the macro selection is unaffected, and vice versa.
+- Micro tree lists Owner > Broker > ETF with ETF leaves visible; owner and broker rows have a chevron but no checkbox; on first open every ETF leaf is checked and plotted.
+- Unchecking one ETF removes only its line; the macro selection is unaffected, and vice versa. The macro tree still has checkboxes on every node.
 - Absolute: an ETF line rises with each monthly purchase. Normalized: contribution steps disappear, every line starts at 0 % on its own first day.
 - Toggling the mode changes both charts with no network request.
 - Same ETF at two brokers: two lines with distinct legend labels (`owner › broker › ticker`).
@@ -220,7 +227,7 @@ Verify at `/tabularium/portfolio`, Timeline tab:
 **Edge cases:**
 
 - Owner with no ETF series → listed, no children, no crash; no ETFs at all → micro empty prompt, nothing seeded.
-- More checked ETFs than palette colours (6) → colours repeat; legend and tooltip labels still identify each line.
+- More checked ETFs than palette colours (10) → colours repeat; legend and tooltip labels still identify each line.
 - Fully sold ETF (value `0` afterwards) → absolute line drops to 0, normalized index stays flat.
 - ETF opened on the last price day → single-point dot, normalized `0 %`.
 - Broker names with `|`, `/` or spaces → unique keys, selection unaffected.
@@ -229,9 +236,9 @@ Verify at `/tabularium/portfolio`, Timeline tab:
 
 ### Open Questions / Risks
 
-- [ ] **Micro default selection ("All ETFs"):** TASK-4 deferred this default here. This spec checks every ETF leaf once. With many positions, colours repeat after 6 lines and the chart gets busy. Alternatives: extend `LINE_COLORS`, or default to only the largest few positions by latest value. **Needs your call.** **Target:** before implementation
-- [ ] **Micro tree includes owner and broker nodes:** the RFC says Owner > Broker > ETF with every node checkable, so the micro chart can plot owner/broker lines that duplicate macro lines. Kept as specified for tree consistency; drop non-leaf checkboxes if it proves confusing in UAT. **Target:** UAT
-- [ ] **Lighthouse does not exercise the Timeline tab:** CI scores the Overview tab only. This task adds a manual Timeline-tab run, but no CI gate guards it afterwards. **Target:** note in PR; CI coverage is a separate decision
-- [ ] **Static import keeps Timeline code in the page bundle** (see Architecture). `next/dynamic` is the agreed mitigation if the numbers require it. **Target:** during the Lighthouse check
-- [ ] **Hover and payload scale:** ~700 daily points × all ETF lines may hurt interactivity; the 2 MB payload threshold from TASK-2 is checked here. UAT remains the final judge of usability. **Target:** TASK-5 verification
-- [ ] **Release files:** version bumps and `CHANGELOG.md` are modelled on the TASK-4 commit; confirm the bump level (patch vs minor). **Target:** before the PR
+- [x] **Micro default selection ("All ETFs"):** TASK-4 deferred this default here. **Answer:** All ETF leaves checked on first open. **Resolution:** `seedMicroSelection` checks every ETF leaf once; `LINE_COLORS` grows from 6 to 10 so typical portfolios get distinct colours; beyond that, legend and tooltip labels disambiguate.
+- [x] **Micro tree includes owner and broker nodes:** checkable owner/broker rows would duplicate macro lines. **Answer:** Leaves only. **Resolution:** new optional `selectable` flag on `TimelineTreeNode` (default true); `buildMicroTree` sets it to `false` for owners and brokers, `TimelineTreeSelector` renders no checkbox for them and `buildLines` ignores them. This narrows the RFC wording ("every node has its own checkbox") for the micro chart only; the macro tree is unchanged.
+- [x] **Lighthouse does not exercise the Timeline tab:** CI scores the Overview tab only. **Resolution:** accepted. This task adds a manual Timeline-tab run and records the result in the PR; adding CI coverage (it needs seeded backend data and tab interaction) is a separate decision, not part of this initiative.
+- [x] **Static import keeps Timeline code in the page bundle:** **Resolution:** handled by the "Performance gates" table: measure first-load JS before/after, and apply `next/dynamic` (`ssr: false`) to the two timeline wrappers only if Lighthouse drops below 90 or the increase is clear.
+- [x] **Release files:** **Resolution:** patch bump, following the one-patch-per-task pattern in the frontend changelog (TASK-3 v0.6.2, TASK-4 v0.6.3), so this task is v0.6.4 in `frontend/README.md`, `CHANGELOG.md` and the version files touched by `94079c59`.
+- [ ] **Hover and payload scale:** ~700 daily points x up to ~10 ETF lines may hurt interactivity, and the payload may pass the 2 MB threshold from TASK-2. Cannot be answered before the code runs: it is measured in the "Performance gates" table, with rAF throttling / `downsamplePoints` as the contingent fixes; UAT remains the judge of usability. **Target:** TASK-5 verification

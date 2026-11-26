@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.4] - 2026-11-26
+
+### Added
+
+- **Frontend**: Micro chart on the Portfolio **Timeline** tab: an *Owner > Broker > ETF* tree beside a second line chart, plotting the value of each checked ETF position (absolute, or flow-adjusted growth in % when Normalized). Only ETF leaves are checkable and all are checked by default; the same ETF at two brokers is two lines.
+- **Frontend**: `TimelinePanel` component, the selector + chart body shared by the macro and micro charts.
+- **Frontend**: `buildMicroTree` and `seedMicroSelection` helpers in `timelineSeries.ts`.
+
+### Changed
+
+- **Frontend**: The Absolute € / Normalized % toggle is now final: one toggle above both charts, captioned "Applies to both charts", with "Portfolio value" and "ETF positions" headings.
+- **Frontend**: `TimelineTreeSelector` and `buildLines` support grouping rows without a checkbox (`selectable: false`); `PortfolioTimelineChart` takes an `emptyMessage` and its palette grows from 6 to 10 colours.
+- **Frontend**: `MacroTimeline` delegates to `TimelinePanel`; behaviour unchanged.
+
+### Notes
+
+- This is TASK-5 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). The performance checks (bundle size, payload size, hover cost, Lighthouse) are not yet run; see the PR.
+
 ## [0.6.3] - 2026-11-15
 
 ### Added

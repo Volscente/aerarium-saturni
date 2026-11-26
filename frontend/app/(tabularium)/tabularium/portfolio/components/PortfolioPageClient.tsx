@@ -14,7 +14,8 @@ import { GeographyExposureTable } from './GeographyExposureTable'
 import { SectorBarChart } from './SectorBarChart'
 import { SectorExposureTable } from './SectorExposureTable'
 import { MacroTimeline } from './MacroTimeline'
-import { TOTAL_KEY } from '../utils/timelineSeries'
+import { MicroTimeline } from './MicroTimeline'
+import { TOTAL_KEY, seedMicroSelection } from '../utils/timelineSeries'
 import type { YMode } from '../utils/timelineSeries'
 
 export interface PortfolioRowResponse {
@@ -174,6 +175,8 @@ export function PortfolioPageClient({
   const [macroChecked, setMacroChecked] = useState<ReadonlySet<string>>(new Set())
   const [yMode, setYMode] = useState<YMode>('absolute')
   const hasSeededMacro = useRef(false)
+  const [microChecked, setMicroChecked] = useState<ReadonlySet<string>>(new Set())
+  const hasSeededMicro = useRef(false)
 
   const loadTimeline = useCallback(async () => {
     /**
@@ -212,9 +215,27 @@ export function PortfolioPageClient({
     }
   }, [timeline])
 
+  // Same for the micro chart: every ETF leaf is checked once ("All ETFs").
+  useEffect(() => {
+    if (timeline.status === 'ready' && timeline.data.owners.length > 0 && !hasSeededMicro.current) {
+      hasSeededMicro.current = true
+      setMicroChecked(seedMicroSelection(timeline.data.owners))
+    }
+  }, [timeline])
+
   const toggleMacro = useCallback((key: string) => {
     hasSeededMacro.current = true
     setMacroChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }, [])
+
+  const toggleMicro = useCallback((key: string) => {
+    hasSeededMicro.current = true
+    setMicroChecked((prev) => {
       const next = new Set(prev)
       if (next.has(key)) next.delete(key)
       else next.add(key)
@@ -347,31 +368,42 @@ export function PortfolioPageClient({
                 </p>
               ) : (
                 <>
-                  <div
-                    role="group"
-                    aria-label="Y-axis mode"
-                    className="mb-3 flex w-fit overflow-hidden rounded border border-roman-stone/30 text-xs"
-                  >
-                    {(['absolute', 'normalized'] as const).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setYMode(value)}
-                        aria-pressed={yMode === value}
-                        className={`px-3 py-1 transition-colors ${
-                          yMode === value
-                            ? 'bg-roman-gold/10 text-roman-gold'
-                            : 'text-roman-stone hover:text-roman-gold'
-                        }`}
-                      >
-                        {value === 'absolute' ? 'Absolute €' : 'Normalized %'}
-                      </button>
-                    ))}
+                  <div className="mb-3 flex items-center gap-3">
+                    <div
+                      role="group"
+                      aria-label="Y-axis mode"
+                      className="flex w-fit overflow-hidden rounded border border-roman-stone/30 text-xs"
+                    >
+                      {(['absolute', 'normalized'] as const).map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setYMode(value)}
+                          aria-pressed={yMode === value}
+                          className={`px-3 py-1 transition-colors ${
+                            yMode === value
+                              ? 'bg-roman-gold/10 text-roman-gold'
+                              : 'text-roman-stone hover:text-roman-gold'
+                          }`}
+                        >
+                          {value === 'absolute' ? 'Absolute €' : 'Normalized %'}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-xs text-roman-stone">Applies to both charts</span>
                   </div>
+                  <h3 className="mb-2 text-sm font-medium text-roman-stone">Portfolio value</h3>
                   <MacroTimeline
                     owners={timeline.data.owners}
                     checked={macroChecked}
                     onToggle={toggleMacro}
+                    mode={yMode}
+                  />
+                  <h3 className="mb-2 text-sm font-medium text-roman-stone">ETF positions</h3>
+                  <MicroTimeline
+                    owners={timeline.data.owners}
+                    checked={microChecked}
+                    onToggle={toggleMicro}
                     mode={yMode}
                   />
                 </>

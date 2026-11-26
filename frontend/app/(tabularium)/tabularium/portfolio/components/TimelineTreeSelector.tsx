@@ -21,7 +21,8 @@ export function TimelineTreeSelector({
    * Collapsible tree of checkable nodes.
    *
    * Each row has a chevron (expand/collapse), a checkbox (select) and the node
-   * label, plus a colour swatch while checked. Expanding never changes the
+   * label, plus a colour swatch while checked; a node with `selectable === false`
+   * is a grouping row and shows only its label. Expanding never changes the
    * selection and checking never changes expansion; checking a parent does not
    * check its children. The chevron is a separate `<button aria-expanded>` and
    * the checkbox a native input inside a `<label>`, so the two never trigger
@@ -86,19 +87,23 @@ export function TimelineTreeSelector({
               ) : (
                 <span aria-hidden="true" className="inline-block w-5" />
               )}
-              <label className="flex cursor-pointer items-center gap-2 hover:text-roman-gold">
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  onChange={() => onToggle(node.key)}
-                />
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: isChecked ? colorOf(node.key) : 'transparent' }}
-                />
-                {node.label}
-              </label>
+              {node.selectable === false ? (
+                <span className="font-medium">{node.label}</span>
+              ) : (
+                <label className="flex cursor-pointer items-center gap-2 hover:text-roman-gold">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => onToggle(node.key)}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: isChecked ? colorOf(node.key) : 'transparent' }}
+                  />
+                  {node.label}
+                </label>
+              )}
             </div>
             {node.children.length > 0 && isOpen && (
               <div className="ml-5 mt-1">{renderNodes(node.children)}</div>

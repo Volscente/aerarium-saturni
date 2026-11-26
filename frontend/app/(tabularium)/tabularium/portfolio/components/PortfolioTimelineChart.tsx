@@ -19,6 +19,10 @@ const LINE_COLORS = [
   '#4E8F5B',
   '#7A5C9E',
   '#2A9D8F',
+  '#C77D2E',
+  '#D1495B',
+  '#6B7A8F',
+  '#8AB06B',
 ]
 
 export function lineColor(colorIndex: number): string {
@@ -35,10 +39,12 @@ export function PortfolioTimelineChart({
   lines,
   mode,
   ariaLabel,
+  emptyMessage = 'Select an owner or broker to see its value over time.',
 }: {
   lines: ChartLine[]
   mode: YMode
   ariaLabel: string
+  emptyMessage?: string
 }): JSX.Element {
   /**
    * Fluid SVG multi-line chart of holdings value over time.
@@ -57,6 +63,7 @@ export function PortfolioTimelineChart({
    *   lines: Lines to plot, each with its colour index (see `lineColor`).
    *   mode: Y-axis mode, used for formatting and the zero baseline.
    *   ariaLabel: Accessible name of the SVG.
+   *   emptyMessage: Prompt shown when there are no lines.
    *
    * Returns:
    *   The plot (or the empty prompt) and the legend.
@@ -101,7 +108,7 @@ export function PortfolioTimelineChart({
       <div ref={containerRef} className="relative w-full">
         {lines.length === 0 ? (
           <p className="rounded border border-roman-stone/30 p-6 text-center text-sm text-roman-stone">
-            Select an owner or broker to see its value over time.
+            {emptyMessage}
           </p>
         ) : scales ? (
           <>

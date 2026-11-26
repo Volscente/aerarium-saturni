@@ -10,6 +10,8 @@ export interface TimelineTreeNode {
   depth: number
   points: TimelinePoint[]
   children: TimelineTreeNode[]
+  // Defaults to true; false marks a grouping row with no checkbox (it never plots a line).
+  selectable?: boolean
 }
 
 export interface ChartLine {
@@ -116,6 +118,74 @@ export function buildMacroTree(owners: TimelineOwnerSeries[]): TimelineTreeNode[
   ]
 }
 
+export function buildMicroTree(owners: TimelineOwnerSeries[]): TimelineTreeNode[] {
+  /**
+   * Builds the micro selection tree: Owner > Broker > ETF.
+   *
+   * Nodes come straight from the payload, with no synthetic root, so depths are
+   * 0 (owner), 1 (broker) and 2 (ETF). Owners and brokers are grouping rows
+   * (`selectable: false`): only ETF leaves can be checked, so the micro chart
+   * plots ETF positions and does not duplicate the macro chart. An ETF is keyed
+   * by ISIN, which is unique in the payload (tickers can repeat across
+   * listings); the same ETF at two brokers gets two distinct keys. `fullLabel`
+   * is "owner › broker › ticker" so legend and tooltip rows stay unambiguous.
+   * Owners without ETF series are listed with no children, and an ETF with
+   * empty points is listed but plots nothing.
+   *
+   * Args:
+   *   owners: The `owners` array of the timeline payload.
+   *
+   * Returns:
+   *   The owner nodes in backend order; empty when there are no owners.
+   */
+  return owners.map((o) => ({
+    key: nodeKey('owner', o.owner),
+    label: o.owner,
+    fullLabel: o.owner,
+    depth: 0,
+    points: o.points,
+    selectable: false,
+    children: o.brokers.map((b) => ({
+      key: nodeKey('owner', o.owner, 'broker', b.broker_platform),
+      label: b.broker_platform,
+      fullLabel: `${o.owner} › ${b.broker_platform}`,
+      depth: 1,
+      points: b.points,
+      selectable: false,
+      children: b.etfs.map((e) => ({
+        key: nodeKey('owner', o.owner, 'broker', b.broker_platform, 'etf', e.isin),
+        label: e.etf_ticker,
+        fullLabel: `${o.owner} › ${b.broker_platform} › ${e.etf_ticker}`,
+        depth: 2,
+        points: e.points,
+        children: [],
+      })),
+    })),
+  }))
+}
+
+export function seedMicroSelection(owners: TimelineOwnerSeries[]): Set<string> {
+  /**
+   * Returns the default micro selection: every ETF leaf.
+   *
+   * Used once, on the first payload with owners, so the micro chart opens
+   * showing all positions. Empty when the payload has no ETF series, in which
+   * case nothing is seeded and the empty prompt shows.
+   *
+   * Args:
+   *   owners: The `owners` array of the timeline payload.
+   *
+   * Returns:
+   *   The keys of all ETF leaves, as produced by buildMicroTree.
+   */
+  const keys = new Set<string>()
+  for (const o of owners)
+    for (const b of o.brokers)
+      for (const e of b.etfs)
+        keys.add(nodeKey('owner', o.owner, 'broker', b.broker_platform, 'etf', e.isin))
+  return keys
+}
+
 export function normalizeSeries(points: TimelinePoint[]): { date: string; value: number }[] {
   /**
    * Converts a value series into flow-adjusted growth in % since its first day.
@@ -164,8 +234,10 @@ export function buildLines(
    *
    * `colorIndex` is the node's position in the depth-first flattening of the
    * whole tree (checked or not), so a line keeps its colour when other nodes are
-   * toggled. Checked keys that are not in the tree are ignored, as are nodes
-   * without points. In normalized mode each line goes through normalizeSeries.
+   * toggled. Grouping rows (`selectable === false`) take no colour index and
+   * never plot, even if their key is checked. Checked keys that are not in the
+   * tree are ignored, as are nodes without points. In normalized mode each line
+   * goes through normalizeSeries.
    *
    * Args:
    *   nodes: The selection tree from buildMacroTree.
@@ -175,7 +247,9 @@ export function buildLines(
    * Returns:
    *   One ChartLine per checked node that has points, in tree order.
    */
-  return flatten(nodes).flatMap((node, colorIndex) => {
+  return flatten(nodes)
+    .filter((node) => node.selectable !== false)
+    .flatMap((node, colorIndex) => {
     if (!checked.has(node.key) || node.points.length === 0) return []
     const points =
       mode === 'normalized'

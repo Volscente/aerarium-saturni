@@ -1,0 +1,19 @@
+.claude/17-portfolio-timeline/5-micro-chart-polish.md
+  s_f9b3f85e5abb49::t_f97ffa932dda99 1-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "72ac3a8a695a09b6d05f760079881cf4d2573bd4",
+  "prompts": {},
+  "sessions": {
+    "s_f9b3f85e5abb49": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0decae79-1714-4f2b-9a18-f9dcac1f9f66",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

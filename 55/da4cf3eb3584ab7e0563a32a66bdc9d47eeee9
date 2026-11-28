@@ -1,0 +1,20 @@
+.claude/18-global-scope-filter/proposal.md
+  s_1f4591dd9a3b22::t_173b7c2b4dfde2 2-63
+  s_1f4591dd9a3b22::t_4f4bb87f63d4fe 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "55da4cf3eb3584ab7e0563a32a66bdc9d47eeee9",
+  "prompts": {},
+  "sessions": {
+    "s_1f4591dd9a3b22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae5e5b7b-1bf4-4a8d-95cf-4042a5ca9731",
+        "model": "unknown"
+      },
+      "human_author": "Simone Porreca <porrecasimone@gmail.com>"
+    }
+  }
+}

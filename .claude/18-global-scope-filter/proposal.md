@@ -4,7 +4,7 @@ project: "Aerarium Saturni"             # Project or repo name
 author: "Simone Porreca"
 deadline: ""            # YYYY-MM-DD; leave blank to default to 14 days from today
 notion-page: ""         # URL of the Notion initiative page; omit row in RFC if blank
-github-repo: ""         # owner/repo (e.g. simone/recipe-app); omit row in RFC if blank
+github-repo: "Volscente/aerarium-saturni"         # owner/repo (e.g. simone/recipe-app); omit row in RFC if blank
 milestone: "18-global-scope-filter"           # GitHub Milestone name; omit row in RFC if blank
 tech-stack:
   - "Next.js 15"
@@ -16,12 +16,13 @@ tech-stack:
 scope-in:
   - "Owner and Broker selection through left-side checkboxes on the Overview portfolio summary card"
   - "Propagation of the selection to the Holdings, Sectors and Geography snapshot tabs"
+  - "Optional owner/broker scoping on the backend Holdings, Geography and Sectors endpoints, so scoped look-through exposure is computed server-side"
   - "Filter state that persists while navigating between the snapshot tabs, including after a visit to the Timeline tab"
   - "A Reset / Select All control that restores the full, unfiltered portfolio across all snapshot tabs in one click"
 scope-out:
   - "Filtering the Timeline tab: it keeps its own Owner > Broker (> ETF) selection trees and Absolute/Normalized toggle so multi-line historical comparisons are preserved"
 context-paths:
- - "backend/README.md"
+  - "backend/README.md"
   - "frontend/README.md"
 ---
 
@@ -31,7 +32,7 @@ Today the Portfolio page shows current-state snapshots (Overview, Holdings, Sect
 
 ## Approach direction
 
-Treat the selection made on the Overview summary card as a single, shared scope that the Holdings, Sectors and Geography tabs read from, while the Timeline tab remains explicitly decoupled and keeps its own state.
+Treat the selection made on the Overview summary card as a single, shared scope that the Holdings, Sectors and Geography tabs read from, while the Timeline tab remains explicitly decoupled and keeps its own state. The scope is the union of the checked `(owner, broker)` rows, consistent with how the Overview card's row checkboxes already work; checking an owner selects all of that owner's rows. Because the look-through exposure is currently computed on the backend across all owners and brokers, the scoped data is computed server-side through optional owner/broker parameters on the Holdings, Geography and Sectors endpoints, not by filtering in the browser.
 
 ## Success criteria
 
@@ -57,7 +58,7 @@ The Overview summary card (`PortfolioOverviewTable`) already has per-row checkbo
 
 ## Known risks / concerns
 
-- Holdings, Geography and Sectors data is computed as look-through exposure across all owners and brokers, so it is unclear whether filtering can be done on the client or needs new server-side scoping. This affects effort and the Lighthouse budget.
-- The Overview card lists `(owner, broker)` rows, so combining Owner and Broker checkboxes (for example, one owner at one broker) needs well-defined semantics.
-- Cache invalidation: any change to how scoped data is fetched must stay consistent with the existing `revalidateTag` write-path rules.
+- Holdings, Geography and Sectors data is aggregated across all owners and brokers (net holdings are grouped by ISIN alone), so scoping needs backend changes. Re-fetching on every selection change may feel slower than "instant" and could affect the Lighthouse budget.
+- Percentages (portfolio share, contribution) must be recomputed relative to the scoped total, not the whole portfolio; this needs to be explicit in the RFC.
+- Cache invalidation: scoped fetches add cache variants that must stay consistent with the existing `revalidateTag` write-path rules.
 - Users on the Timeline tab may assume the filter still applies; the UI should make the exemption clear.

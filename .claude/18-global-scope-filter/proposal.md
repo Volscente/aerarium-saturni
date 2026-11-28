@@ -37,7 +37,7 @@ Treat the selection made on the Overview summary card as a single, shared scope 
 ## Success criteria
 
 - Left-side checkboxes for Owner and Broker selection are available on the Overview portfolio summary card.
-- Changing the selection instantly and accurately filters the data shown in the Holdings, Sectors and Geography tabs.
+- Changing the selection accurately filters, without a full page reload, the data shown in the Holdings, Sectors and Geography tabs.
 - The selection persists while the user navigates between the four snapshot tabs, and after visiting the Timeline tab.
 - With a filter active, the Timeline charts are unaffected and work only through their own selection trees and Absolute/Normalized toggle.
 - A "Reset" or "Select All" action returns every snapshot tab to the full, unfiltered portfolio in one click, without touching Timeline selections.

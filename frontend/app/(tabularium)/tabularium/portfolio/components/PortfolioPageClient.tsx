@@ -13,6 +13,10 @@ import { GeographyBarChart } from './GeographyBarChart'
 import { GeographyExposureTable } from './GeographyExposureTable'
 import { SectorBarChart } from './SectorBarChart'
 import { SectorExposureTable } from './SectorExposureTable'
+import { MacroTimeline } from './MacroTimeline'
+import { MicroTimeline } from './MicroTimeline'
+import { TOTAL_KEY, seedMicroSelection } from '../utils/timelineSeries'
+import type { YMode } from '../utils/timelineSeries'
 
 export interface PortfolioRowResponse {
   owner: string
@@ -166,6 +170,13 @@ export function PortfolioPageClient({
   // Identifies the latest timeline request so a response from a superseded one is dropped.
   const requestId = useRef(0)
   const isFirstRender = useRef(true)
+  // Selection and mode live here, not in the tab body, which unmounts on every tab switch.
+  // Keys missing from a fresh payload stay in the set and are ignored when lines are built.
+  const [macroChecked, setMacroChecked] = useState<ReadonlySet<string>>(new Set())
+  const [yMode, setYMode] = useState<YMode>('absolute')
+  const hasSeededMacro = useRef(false)
+  const [microChecked, setMicroChecked] = useState<ReadonlySet<string>>(new Set())
+  const hasSeededMicro = useRef(false)
 
   const loadTimeline = useCallback(async () => {
     /**
@@ -190,6 +201,47 @@ export function PortfolioPageClient({
   useEffect(() => {
     if (activeTab === 'timeline' && timeline.status === 'idle') void loadTimeline()
   }, [activeTab, timeline.status, loadTimeline])
+
+  // Seed the default selection once: only the Portfolio total, i.e. the whole portfolio as one line.
+  // The flag keeps a user who unchecks everything from being re-seeded after a reload.
+  useEffect(() => {
+    if (
+      timeline.status === 'ready' &&
+      timeline.data.owners.length > 0 &&
+      !hasSeededMacro.current
+    ) {
+      hasSeededMacro.current = true
+      setMacroChecked(new Set([TOTAL_KEY]))
+    }
+  }, [timeline])
+
+  // Same for the micro chart: every ETF leaf is checked once ("All ETFs").
+  useEffect(() => {
+    if (timeline.status === 'ready' && timeline.data.owners.length > 0 && !hasSeededMicro.current) {
+      hasSeededMicro.current = true
+      setMicroChecked(seedMicroSelection(timeline.data.owners))
+    }
+  }, [timeline])
+
+  const toggleMacro = useCallback((key: string) => {
+    hasSeededMacro.current = true
+    setMacroChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }, [])
+
+  const toggleMicro = useCallback((key: string) => {
+    hasSeededMicro.current = true
+    setMicroChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }, [])
 
   // A write action revalidates the route, so the Server Component hands down fresh props.
   // Drop the cached timeline then. This relies on prop identity: it stops working if
@@ -315,12 +367,46 @@ export function PortfolioPageClient({
                   No priced transactions to plot yet.
                 </p>
               ) : (
-                // TASK-4 mounts the macro and micro charts here.
-                <p className="rounded border border-roman-stone/30 p-6 text-center text-sm text-roman-stone">
-                  Timeline loaded: {timeline.data.owners.length} owner(s),{' '}
-                  {timeline.data.owners.reduce((n, o) => n + o.brokers.length, 0)} broker
-                  position(s).
-                </p>
+                <>
+                  <div className="mb-3 flex items-center gap-3">
+                    <div
+                      role="group"
+                      aria-label="Y-axis mode"
+                      className="flex w-fit overflow-hidden rounded border border-roman-stone/30 text-xs"
+                    >
+                      {(['absolute', 'normalized'] as const).map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setYMode(value)}
+                          aria-pressed={yMode === value}
+                          className={`px-3 py-1 transition-colors ${
+                            yMode === value
+                              ? 'bg-roman-gold/10 text-roman-gold'
+                              : 'text-roman-stone hover:text-roman-gold'
+                          }`}
+                        >
+                          {value === 'absolute' ? 'Absolute €' : 'Normalized %'}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-xs text-roman-stone">Applies to both charts</span>
+                  </div>
+                  <h3 className="mb-2 text-sm font-medium text-roman-stone">Portfolio value</h3>
+                  <MacroTimeline
+                    owners={timeline.data.owners}
+                    checked={macroChecked}
+                    onToggle={toggleMacro}
+                    mode={yMode}
+                  />
+                  <h3 className="mb-2 text-sm font-medium text-roman-stone">ETF positions</h3>
+                  <MicroTimeline
+                    owners={timeline.data.owners}
+                    checked={microChecked}
+                    onToggle={toggleMicro}
+                    mode={yMode}
+                  />
+                </>
               )}
             </>
           )}

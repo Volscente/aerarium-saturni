@@ -5,6 +5,95 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.4] - 2026-11-26
+
+### Added
+
+- **Frontend**: Micro chart on the Portfolio **Timeline** tab: an *Owner > Broker > ETF* tree beside a second line chart, plotting the value of each checked ETF position (absolute, or flow-adjusted growth in % when Normalized). Only ETF leaves are checkable and all are checked by default; the same ETF at two brokers is two lines.
+- **Frontend**: `TimelinePanel` component, the selector + chart body shared by the macro and micro charts.
+- **Frontend**: `buildMicroTree` and `seedMicroSelection` helpers in `timelineSeries.ts`.
+
+### Changed
+
+- **Frontend**: The Absolute € / Normalized % toggle is now final: one toggle above both charts, captioned "Applies to both charts", with "Portfolio value" and "ETF positions" headings.
+- **Frontend**: `TimelineTreeSelector` and `buildLines` support grouping rows without a checkbox (`selectable: false`); `PortfolioTimelineChart` takes an `emptyMessage` and its palette grows from 6 to 10 colours.
+- **Frontend**: `MacroTimeline` delegates to `TimelinePanel`; behaviour unchanged.
+
+### Notes
+
+- This is TASK-5 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). The performance checks (bundle size, payload size, hover cost, Lighthouse) are not yet run; see the PR.
+
+## [0.6.3] - 2026-11-15
+
+### Added
+
+- **Frontend**: Macro chart on the Portfolio **Timeline** tab: a collapsible *Portfolio total > Owner > Broker* tree with an independent checkbox per node, next to a hand-rolled SVG line chart (ISO-date daily axis, hover crosshair and tooltip, legend). By default only the Portfolio total is checked, showing the whole portfolio as one line.
+- **Frontend**: Minimal Absolute € / Normalized % toggle. Normalized mode chains daily returns adjusted for `net_flow`, client-side, without refetching. Its final placement is decided in TASK-5.
+- **Frontend**: `sumSeries` computes the Portfolio total in the browser from the owner series; no backend change.
+- **Frontend**: New `chartGeometry.ts` shared module (scales, day helpers, nearest-point search, `useElementWidth`).
+
+### Changed
+
+- **Frontend**: `TimelineChart` imports its geometry helpers from `chartGeometry.ts` instead of defining them. Behaviour is unchanged, apart from a guard so a flat series at exactly 0 no longer produces `NaN` scales.
+- **Frontend**: `PortfolioPageClient` holds the macro selection and the Y-axis mode and replaces the TASK-3 placeholder with the macro chart.
+
+### Notes
+
+- This is TASK-4 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). It supersedes the RFC decision to duplicate the chart geometry instead of touching `TimelineChart`. The micro chart, final toggle placement, downsampling and the Lighthouse run are TASK-5.
+
+## [0.6.2] - 2026-11-12
+
+### Added
+
+- **Frontend**: New **Timeline** tab on `/tabularium/portfolio`, separated from the four snapshot tabs by a divider and a chart icon. It is mounted only when opened and loads the timeline on first open; the result is kept in `PortfolioPageClient` state, so switching tabs does not refetch. The body is a shell with loading, error (with Retry), empty and skipped-transactions notices; the charts arrive in TASK-4/5.
+- **Frontend**: New `fetchPortfolioTimeline` Server Action (`portfolio/timeline-actions.ts`) calling `GET /portfolio/timeline` with the `portfolio-timeline` cache tag; it returns `{ error }` on failure instead of an empty payload.
+- **Frontend**: `PortfolioTimelineResponse`, `TimelineOwnerSeries`, `TimelineBrokerSeries`, `TimelineEtfSeries` and `TimelinePoint` TypeScript interfaces mirroring the backend schemas.
+
+### Changed
+
+- **Frontend**: `createTransaction`, `updateTransaction`, `deleteTransaction`, `createEtf`, `updateEtf`, `deleteEtf`, `refreshEtfPrices` and the holdings upload route handler now also call `revalidateTag('portfolio-timeline')`.
+- **Frontend**: `PortfolioPageClient` drops its cached timeline when the server refreshes its props after a write, and refetches if the Timeline tab is open.
+
+### Notes
+
+- This is TASK-3 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). The holdings upload is a Route Handler and does not refresh the client route; holdings do not feed the timeline, so the tag there only follows the "every write path" rule.
+
+## [0.6.1] - 2026-11-12
+
+### Added
+
+- **Backend**: New `GET /portfolio/timeline` endpoint returning daily holdings `value` and `net_flow` per owner, `(owner, broker)` and `(owner, broker, ETF)` as an Owner > Broker > ETF tree, plus `skipped_transactions`. Data is read with three plain selects (transactions, ETFs, EUR daily prices keyed by the UTC date of each timestamp) and fed to `build_timeline`.
+- **Backend**: `PortfolioTimelineResponse`, `TimelineOwnerResponse`, `TimelineBrokerResponse`, `TimelineEtfResponse` and `TimelinePointResponse` Pydantic schemas.
+- **Tests**: Route tests for the timeline endpoint covering the empty case, multi-owner/broker shape, skipped count and single-buy values.
+
+### Changed
+
+- **Docs**: Backend README documents the endpoint, its response shape and the payload-size note.
+
+### Notes
+
+- This is TASK-2 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). The route tests mock the session, so the SQL itself is verified manually with `curl` after re-seeding the corrected seed data.
+
+## [0.6.0] - 2026-11-10
+
+### Added
+
+- **Backend**: New `timeline.py` module with `build_timeline`, a database-free replay engine that turns transactions and daily ETF prices into daily holdings `value` and `net_flow` series per owner, `(owner, broker)` and `(owner, broker, ETF)`, plus a count of skipped transactions. Values are carried forward over weekends, holidays and gaps; non-EUR, price-less, quantity-less, ISIN-less, unknown-ISIN and oversell transactions are skipped and counted; dividends and splits are ignored.
+- **Tests**: `tests/test_timeline.py` with 14 unit tests covering the replay, aggregation levels, series start, skipped count and edge cases.
+
+### Changed
+
+- **Backend**: Seed data `data/transactions/transactions.json` now uses the stored close on each trade date as the buy/sell price, so paid amounts match market value on the buy day.
+- **Docs**: Backend README documents the timeline engine and its invariants.
+
+### Removed
+
+- **Backend**: The made-up `LYP6` stock-split row in the seed transactions (no held ETF has split).
+
+### Notes
+
+- This is TASK-1 of the **Portfolio Timeline** initiative (see `.claude/17-portfolio-timeline/rfc.md`). The engine is not yet exposed through an endpoint (TASK-2). Re-seed the database to pick up the new seed prices.
+
 ## [0.5.6] - 2026-10-29
 
 ### Added

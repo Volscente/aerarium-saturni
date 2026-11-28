@@ -4,13 +4,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchPriceHistory } from '../etf-actions'
 import type { EtfPriceEntry } from '../etf-actions'
 import type { EtfResponse } from './EtfForm'
+import {
+  CHART_HEIGHT_PX,
+  MARGIN,
+  TICK_COUNT,
+  makeScales,
+  nearestPointIndex,
+  useElementWidth,
+} from './chartGeometry'
 
-const CHART_HEIGHT_PX = 320
-const MARGIN = { top: 12, right: 12, bottom: 24, left: 56 }
-const TICK_COUNT = 5
 const REBASE_BASE = 100
 const SERIES_CURRENCY = 'EUR'
-const MS_PER_DAY = 86_400_000
 
 // Assigned by position in the registry list, so an ETF keeps its colour across selection changes.
 const SERIES_COLORS = [
@@ -134,99 +138,6 @@ function buildChartLines(
   })
 }
 
-function dayNumber(date: string): number {
-  return Math.round(Date.parse(`${date}T00:00:00Z`) / MS_PER_DAY)
-}
-
-function dayToDate(day: number): string {
-  return new Date(day * MS_PER_DAY).toISOString().slice(0, 10)
-}
-
-function makeScales(
-  lines: ChartLine[],
-  width: number,
-  height: number,
-): {
-  x: (date: string) => number
-  y: (value: number) => number
-  xTicks: string[]
-  yTicks: number[]
-} {
-  /**
-   * Builds the linear scales that map dates and values into the plot box.
-   *
-   * X is linear over day numbers across all lines (so gaps such as weekends
-   * stay proportional); Y is linear over the value range padded by 5%. A single
-   * date or a flat series would collapse a domain to zero width, so those get
-   * a small artificial span and the line is not drawn on an axis.
-   *
-   * Args:
-   *   lines: Lines to plot; must contain at least one point.
-   *   width: Plot box width in pixels (excluding margins).
-   *   height: Plot box height in pixels (excluding margins).
-   *
-   * Returns:
-   *   x/y mapping functions plus evenly spaced tick positions (dates, values).
-   */
-  const days = lines.flatMap((l) => l.points.map((p) => dayNumber(p.date)))
-  const values = lines.flatMap((l) => l.points.map((p) => p.value))
-  let dayMin = Math.min(...days)
-  let dayMax = Math.max(...days)
-  if (dayMin === dayMax) {
-    dayMin -= 1
-    dayMax += 1
-  }
-  let valueMin = Math.min(...values)
-  let valueMax = Math.max(...values)
-  if (valueMin === valueMax) {
-    valueMin *= 0.99
-    valueMax *= 1.01
-  }
-  const pad = (valueMax - valueMin) * 0.05
-  valueMin -= pad
-  valueMax += pad
-
-  const ticks = (min: number, max: number) =>
-    Array.from({ length: TICK_COUNT }, (_, i) => min + ((max - min) * i) / (TICK_COUNT - 1))
-
-  return {
-    x: (date) => ((dayNumber(date) - dayMin) / (dayMax - dayMin)) * width,
-    y: (value) => height - ((value - valueMin) / (valueMax - valueMin)) * height,
-    xTicks: ticks(dayMin, dayMax).map((d) => dayToDate(Math.round(d))),
-    yTicks: ticks(valueMin, valueMax),
-  }
-}
-
-function nearestPointIndex(
-  dates: string[],
-  pointerX: number,
-  x: (date: string) => number,
-): number {
-  /**
-   * Finds the date closest to the pointer, for the hover crosshair.
-   *
-   * Binary search over the ascending date axis for the first date at or right of
-   * the pointer, then picks whichever neighbour is nearer.
-   *
-   * Args:
-   *   dates: Ascending, de-duplicated dates of all plotted points.
-   *   pointerX: Pointer x position in plot-box pixels.
-   *   x: Date-to-pixel scale from makeScales.
-   *
-   * Returns:
-   *   Index into `dates` of the nearest date.
-   */
-  let lo = 0
-  let hi = dates.length - 1
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (x(dates[mid]) < pointerX) lo = mid + 1
-    else hi = mid
-  }
-  if (lo > 0 && pointerX - x(dates[lo - 1]) < x(dates[lo]) - pointerX) return lo - 1
-  return lo
-}
-
 export function TimelineChart({ etfs, priceVersion }: TimelineChartProps): JSX.Element {
   /**
    * Line chart of ETF price history with multi-ETF overlay.
@@ -261,7 +172,6 @@ export function TimelineChart({ etfs, priceVersion }: TimelineChartProps): JSX.E
   const [mode, setMode] = useState<ChartMode>('rebased')
   const [series, setSeries] = useState<Record<string, SeriesState>>({})
   const [hoverDate, setHoverDate] = useState<string | null>(null)
-  const [width, setWidth] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
   const requestedRef = useRef<Set<string>>(new Set())
   const versionRef = useRef(priceVersion)
@@ -292,16 +202,7 @@ export function TimelineChart({ etfs, priceVersion }: TimelineChartProps): JSX.E
   }, [selectedKey, priceVersion])
 
   const hasPlot = selectedEtfs.length > 0
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (entry) setWidth(entry.contentRect.width)
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [hasPlot])
+  const width = useElementWidth(containerRef, hasPlot)
 
   const readySeries = useMemo(
     () =>

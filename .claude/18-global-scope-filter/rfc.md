@@ -5,7 +5,7 @@
 | **Project**     | Aerarium Saturni                                                |
 | **RFC status**  | Draft (2026-11-28)                                              |
 | **GitHub repo** | [Volscente/aerarium-saturni](https://github.com/Volscente/aerarium-saturni) |
-| **Milestone**   | 18-global-scope-filter                                          |
+| **Milestone**   | [18 - Global Scope Filter](https://github.com/Volscente/aerarium-saturni/milestone/14) |
 
 ### Table of contents
 
@@ -145,8 +145,8 @@ A:
 | :-- | :-- | :-- |
 | Server round-trip on every selection change feels slower than "instant" and rapid clicks cause out-of-order responses | Medium | Fetch in a transition, keep previous data dimmed, apply only the latest request id; consider a short debounce; measure on real data |
 | Scoped percentages are relative to the scope, not the whole portfolio, which may surprise users comparing views | Medium | Label the scope indicator clearly; keep Overview Share semantics unchanged; document in the README |
-| Scoped alerts change meaning (a stock can exceed 10% of one broker but not of the portfolio) | Medium | Decided: evaluate against the scoped total and reword the message; open question whether concentration alerts should instead always use the full portfolio |
-| Behaviour of an empty selection | Low | Decided: show an empty state and make no request; revisit if it feels like a dead end |
+| Scoped alerts change meaning (a stock can exceed 10% of one broker but not of the portfolio) | Medium | Decided: evaluate against the scoped total and reword the message to refer to the selected scope |
+| Behaviour of an empty selection | Low | Decided: show a "No rows selected" empty state with a Select All action and make no request |
 | New scoped cache variants go stale after a write path | Medium | Reuse the existing holdings tags, which every write path already revalidates; clear the client-side scoped cache when server props refresh |
 | Users on the Timeline tab assume the scope still applies | Low | Hide the scope indicator there; the tab keeps its own controls; frontend test guards the isolation |
 | Lighthouse score regresses on `/tabularium/portfolio` | Low | Default load unchanged; scoped fetches run only after interaction; check with `lhci` |
